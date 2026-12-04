@@ -12,14 +12,15 @@ const MIN_MESSAGE_CHARACTERS = 20;
 export default function ContactForm() {
   const [form, setForm] = useState(initial);
   const [loading, setLoading] = useState(false);
-  const messageCharacterCount = form.message.trim().length;
+  const messageCharacterCount = form.message.length;
   const update = ({ target }) => setForm((current) => ({ ...current, [target.name]: target.value }));
   const submit = async (event) => {
     event.preventDefault();
     if (loading) return;
     if (!form.name.trim()) return toast.error("Please enter your name.");
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return toast.error("Please enter a valid email address.");
-    if (messageCharacterCount < MIN_MESSAGE_CHARACTERS) return toast.error(`Your message must contain at least ${MIN_MESSAGE_CHARACTERS} characters. Please add ${MIN_MESSAGE_CHARACTERS - messageCharacterCount} more.`);
+    const messageLength = form.message.trim().length;
+    if (messageLength < MIN_MESSAGE_CHARACTERS) return toast.error(`Your message must contain at least ${MIN_MESSAGE_CHARACTERS} characters. Please add ${MIN_MESSAGE_CHARACTERS - messageLength} more.`);
     setLoading(true);
     try {
       const response = await addContact({ ...form, source: "contact_page" });
@@ -52,9 +53,9 @@ export default function ContactForm() {
     <div className={"contact-formShell"}>
       <div className={"contact-formHead"}><div><span>Direct to our team</span><h2>What would you like to discuss?</h2></div><FiSend/></div>
       <form onSubmit={submit} className={"contact-form"}>
-        <div className={"contact-twoColumns"}><label><span>Your name</span><div><FiUser/><input name="name" value={form.name} onChange={update} placeholder="Enter your name" autoComplete="name" required/></div></label><label><span>Email address</span><div><FiMail/><input type="email" name="email" value={form.email} onChange={update} placeholder="you@example.com" autoComplete="email" required/></div></label></div>
+        <div className={"contact-twoColumns"}><label><span>Your Name</span><div><FiUser/><input name="name" value={form.name} onChange={update} placeholder="Enter your name" autoComplete="name" required/></div></label><label><span>Email Address</span><div><FiMail/><input type="email" name="email" value={form.email} onChange={update} placeholder="you@example.com" autoComplete="email" required/></div></label></div>
         <fieldset><legend>I’d like to</legend><div className={"contact-subjects"}>{subjects.map((subject)=><button type="button" key={subject} onClick={()=>setForm((current)=>({...current,subject}))} aria-pressed={form.subject===subject} className={form.subject===subject?"selected":""}>{subject}</button>)}</div></fieldset>
-        <label className={"contact-message"}><span>Your message</span><textarea name="message" value={form.message} onChange={update} minLength={MIN_MESSAGE_CHARACTERS} maxLength={1500} rows={6} placeholder="Share the question, idea or opportunity you would like our hosts to unpack…" aria-describedby="contact-message-requirement" required/><small id="contact-message-requirement">Minimum {MIN_MESSAGE_CHARACTERS} characters required.</small></label>
+        <label className={"contact-message"}><span>Your Message</span><textarea name="message" value={form.message} onChange={update} minLength={MIN_MESSAGE_CHARACTERS} maxLength={1500} rows={6} placeholder="Share the question, idea or opportunity you would like our hosts to unpack…" aria-describedby="contact-message-requirement" required/><small id="contact-message-requirement" aria-live="polite">{messageCharacterCount}/{MIN_MESSAGE_CHARACTERS}</small></label>
         <button className={"contact-submit"} disabled={loading}>{loading ? "Sending securely…" : "Send my message"}<FiArrowUpRight/></button>
         <p className={"contact-privacy"}>Your details are used only to respond to your enquiry. Read our <Link href="/privacy">privacy policy</Link>.</p>
       </form>
