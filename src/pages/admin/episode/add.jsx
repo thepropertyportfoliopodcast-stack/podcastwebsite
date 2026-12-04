@@ -21,6 +21,7 @@ export default function Add() {
   const { id } = router.query; 
 //   console.log("id", id);
   const [loading, setLoading] = useState(false);
+  const episodeNumberManuallyEdited = useRef(false);
   const [formData, setFormData] = useState({
     title: "",
     slug: "",
@@ -80,6 +81,21 @@ export default function Add() {
     new PodcastApi().AdminHostGet().then((response) => setHosts(Array.isArray(response?.data?.data) ? response.data.data : [])).catch(() => setHosts([]));
   }, []);
   useEffect(() => { new PodcastApi().AdminEpisodeGetAll().then((response) => setEpisodes(Array.isArray(response?.data?.data) ? response.data.data : [])).catch(() => setEpisodes([])); }, []);
+  useEffect(() => {
+    if (!router.isReady || !id) return;
+    episodeNumberManuallyEdited.current = false;
+  }, [router.isReady, id]);
+  useEffect(() => {
+    if (!router.isReady || !id || episodeNumberManuallyEdited.current) return;
+    const publishedEpisodeNumbers = episodes
+      .filter((episode) => Number(episode.podcastId ?? episode.podcast?.id) === Number(id)
+        && episode.publicationStatus === "PUBLISHED"
+        && !episode.isDeleted)
+      .map((episode) => Number(episode.episodeNumber))
+      .filter((number) => Number.isSafeInteger(number) && number > 0);
+    const nextEpisodeNumber = String(Math.max(0, ...publishedEpisodeNumbers) + 1);
+    setFormData((current) => ({ ...current, episodeNumber: nextEpisodeNumber }));
+  }, [episodes, id, router.isReady]);
 
   const validateImageDimensions = (file, requiredWidth, requiredHeight) => {
     return new Promise((resolve, reject) => {
@@ -580,7 +596,8 @@ export default function Add() {
           </div>
           <div className="space-y-1">
             <label className="block text-sm font-medium">Episode number</label>
-            <input type="number" min="1" step="1" name="episodeNumber" value={formData.episodeNumber} onChange={handleChange} placeholder="24" className="w-full rounded-lg border border-gray-700 bg-[#1c1c1c] p-3 text-white" />
+            <input type="number" min="1" step="1" name="episodeNumber" value={formData.episodeNumber} onChange={(event) => { episodeNumberManuallyEdited.current = true; handleChange(event); }} placeholder="24" className="w-full rounded-lg border border-gray-700 bg-[#1c1c1c] p-3 text-white" />
+            <p className="text-xs text-gray-400">Suggested from the highest published episode in this podcast. You can change it.</p>
           </div>
           <div className="space-y-1">
             <label className="block text-sm font-medium">Publication date</label>

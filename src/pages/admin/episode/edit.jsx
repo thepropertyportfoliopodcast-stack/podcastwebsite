@@ -575,7 +575,7 @@ export default function Edit() {
               <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                 <div className="space-y-1"><label className="block text-sm font-medium">Episode number</label><input type="number" min="1" step="1" name="episodeNumber" value={formData.episodeNumber} onChange={handleChange} placeholder="24" className="w-full rounded-lg border border-gray-700 bg-[#1c1c1c] p-3 text-white" /></div>
                 <div className="space-y-1"><label className="block text-sm font-medium">Publication date</label><input type="date" name="publishedDate" value={formData.publishedDate} onChange={handleChange} className="w-full p-3 rounded-lg bg-[#1c1c1c] text-white border border-gray-700" /></div>
-                <div className="space-y-1"><label className="block text-sm font-medium">Schedule publication</label><input type="datetime-local" name="scheduledAt" value={formData.scheduledAt} min={new Date(Date.now() + 60_000 - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16)} onChange={handleChange} className="w-full p-3 rounded-lg bg-[#1c1c1c] text-white border border-gray-700" /><p className="text-xs text-gray-400">Uses your local time. The episode becomes public automatically at this time.</p></div>
+                <div className="space-y-1"><label className="block text-sm font-medium">Schedule date and time</label><input type="datetime-local" name="scheduledAt" value={formData.scheduledAt} min={new Date(Date.now() + 60_000 - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16)} onChange={handleChange} className="w-full p-3 rounded-lg bg-[#1c1c1c] text-white border border-gray-700" /><p className="text-xs text-gray-400">Choose a new future time, then select {formData.publicationStatus === "SCHEDULED" ? "Update schedule" : "Schedule episode"}. Uses your local time.</p></div>
                 <div className="space-y-1"><label className="block text-sm font-medium">Duration (minutes)</label><input type="number" min="0" step="1" value={formData.duration || ""} onChange={(event) => setFormData((current) => ({ ...current, duration: Number(event.target.value), durationInSec: Number(event.target.value) * 60 }))} className="w-full p-3 rounded-lg bg-[#1c1c1c] text-white border border-gray-700" /></div>
               </div>
 
@@ -858,7 +858,7 @@ export default function Edit() {
                     ? "Publish now"
                     : "Move to draft"}
             </button>
-            <button type="submit" name="publicationStatus" value="SCHEDULED" disabled={loading} className="rounded-lg border border-violet-400 bg-violet-950/30 px-5 py-3 font-semibold text-violet-200 transition hover:bg-violet-900/40 disabled:cursor-not-allowed disabled:opacity-60">{loading ? "Saving..." : "Schedule episode"}</button>
+            <button type="submit" name="publicationStatus" value="SCHEDULED" disabled={loading} className="rounded-lg border border-violet-400 bg-violet-950/30 px-5 py-3 font-semibold text-violet-200 transition hover:bg-violet-900/40 disabled:cursor-not-allowed disabled:opacity-60">{loading ? "Saving..." : formData.publicationStatus === "SCHEDULED" ? "Update schedule" : "Schedule episode"}</button>
           </div>
         </div>
           </form>
