@@ -42,7 +42,7 @@ export default function ContactForm() {
       <div className={"contact-quickGrid"}>
         <a href="mailto:info@thepropertyportfolio.com.au"><FiMail/><span><small>Email Us</small>info@thepropertyportfolio.com.au</span></a>
         <a href="tel:+61497570833"><FiPhone/><span><small>Call Us</small>0497 570 833</span></a>
-        <a href="https://maps.google.com/?q=413%2F33+Lexington+Dr+Bella+Vista+NSW+2153" target="_blank" rel="noopener noreferrer"><FiMapPin/><span><small>Visit Us</small>Bella Vista, NSW 2153</span></a>
+        <a href="https://maps.google.com/?q=413%2F33+Lexington+Dr+Bella+Vista+NSW+2153" target="_blank" rel="noopener noreferrer"><FiMapPin/><span><small>Visit Us</small>Bella Vista, NSW</span></a>
       </div>
       <div className={"contact-socials"}><span>Follow The Conversation</span>{[
         ["Facebook", "https://www.facebook.com/thepropertyportfoliopodcast", FaFacebookF], ["Instagram", "https://www.instagram.com/propertyportfoliopodcast/", FaInstagram],
