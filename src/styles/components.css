@@ -227,7 +227,7 @@ main > div, main > section { max-width:100%; }
 
 @media (max-width: 899px) {
   .home-hero { padding-bottom: 96px; }
-  .home-hero h1 { width: 100%; max-width: 100%; font-size: clamp(2.15rem, 10.4vw, 3.25rem); overflow-wrap: break-word; }
+  .home-hero h1 { width: 100%; max-width: 100%; font-size: clamp(2.15rem, 10.4vw, 3.25rem); word-break: normal; overflow-wrap: normal; hyphens: none; }
   .hero-player { width: 100%; }
 }
 
@@ -587,8 +587,28 @@ main > div, main > section { max-width:100%; }
   .global-spotify-embed::after { content:""; position:absolute; z-index:2; right:0; bottom:0; left:0; height:4px; pointer-events:none; background:#18151c; }
   .global-spotify-player iframe { height:80px; transform:translateY(-2px); }
   .episode-hero { min-height:calc(100svh - 130px); max-height:none; }
-  .episode-hero-art { max-height:min(38svh,350px); }
   .episode-hero-title { font-size:clamp(1.75rem,8vw,2.55rem); }
+}
+@media (min-width:390px) and (max-width:767px) {
+  .episode-detail-shell { padding-inline:clamp(20px,5vw,28px); }
+}
+@media (max-width:767px) {
+  .episode-detail-page .episode-related-grid { width:100%; margin:0; padding:0 0 2rem; border:0; background:transparent; box-shadow:none; outline:0; }
+  .episode-hero-image-wrap { max-width:min(100%,300px); }
+  .episode-grid-card { max-width:340px; border-radius:20px; }
+  .episode-grid-image { aspect-ratio:16 / 7.5; }
+  .episode-grid-play { top:12px; right:12px; width:40px; height:40px; }
+  .episode-meta-pill { right:12px; bottom:-18px; left:12px; min-height:46px; padding-inline:12px; }
+  .episode-card-content { padding:28px 14px 8px !important; }
+  .episode-card-content > div[aria-label="Episode category"] { min-height:0; margin-bottom:6px; }
+  .episode-grid-card .episode-card-title { min-height:2.25rem; font-size:.95rem; line-height:1.125rem !important; max-height:2.25rem; }
+  .episode-grid-card .episode-card-description { min-height:3.375rem; margin-top:5px; font-size:.7rem; line-height:1.125rem !important; max-height:3.375rem; }
+  .episode-detail-page .episode-related-section > div.grid { grid-template-columns:minmax(0,1fr); justify-items:center; row-gap:2.75rem; }
+  .episode-detail-page .episode-related-section > h2 { margin-bottom:1rem; font-size:1.5rem; }
+  .episode-detail-page .episode-related-section .episode-grid-card { max-width:350px; overflow:hidden; border:0 !important; border-radius:26px; background:linear-gradient(145deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.02) 100%) !important; box-shadow:0 15px 30px -15px rgba(0,0,0,.7),0 0 0 1px rgba(151,71,255,.1) !important; backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); }
+  .episode-detail-page .episode-related-section .episode-grid-image { aspect-ratio:16 / 9; }
+  .episode-detail-page .episode-related-section .episode-card-title { font-size:1rem; }
+  .episode-detail-page .episode-related-section .episode-card-description { font-size:.75rem; }
 }
 @media (max-height:760px) and (min-width:768px) {
   .home-section { padding-block:50px; }
@@ -1515,9 +1535,16 @@ body :where(a, button).bg-theme {
 }
 
 .episode-grid-card .episode-card-title {
+  display: -webkit-box !important;
   width: 100%;
   min-width: 0;
   max-width: none;
+  overflow: hidden !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  line-clamp: 2;
+  line-height: 1.375 !important;
+  max-height: 2.75em;
   color: var(--site-primary);
   text-align: justify;
   text-wrap: wrap;
@@ -1528,9 +1555,16 @@ body :where(a, button).bg-theme {
 }
 
 .episode-grid-card .episode-card-description {
+  display: -webkit-box !important;
   width: 100%;
   min-width: 0;
   max-width: none;
+  overflow: hidden !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 3 !important;
+  line-clamp: 3;
+  line-height: 1.625 !important;
+  max-height: 4.875em;
   color: var(--episode-card-body);
   text-align: justify;
   text-wrap: wrap;
@@ -2402,7 +2436,7 @@ body { max-width: 100%; overflow-x: clip; }
 .public-site :is(main, section, article, form, img, video, iframe),
 .admin-content :is(section, article, form, img, video, iframe) { max-width: 100%; }
 .public-site :is(h1, h2, h3, p, a),
-.admin-content :is(h1, h2, h3, p, a, label) { overflow-wrap: anywhere; }
+.admin-content :is(h1, h2, h3, p, a, label) { overflow-wrap: break-word; }
 
 @media (max-width: 767px) {
   .admin-shell-header {
@@ -2473,7 +2507,7 @@ body { max-width: 100%; overflow-x: clip; }
   .episode-detail-page :is(h1, h2, p, a),
   .episode-archive :is(h1, h2, p, a),
   .about-modern :is(h1, h2, p, a),
-  .contact-page :is(h1, h2, p, a) { overflow-wrap: anywhere; }
+  .contact-page :is(h1, h2, p, a) { overflow-wrap: break-word; }
 }
 
 @media (max-width: 390px) {
@@ -2818,6 +2852,24 @@ body { max-width: 100%; overflow-x: clip; }
 @media (min-width: 1024px) {
   .public-site h1.public-hero-title {
     font-size: clamp(3.25rem, 4vw, 3.75rem);
+  }
+}
+
+@media (max-width: 767px) {
+  .public-site .episode-detail-page section.episode-related-section {
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding-inline: 0 !important;
+    outline: 0 !important;
+  }
+  .public-site .episode-detail-page .episode-related-grid {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: 0 !important;
   }
 }
 

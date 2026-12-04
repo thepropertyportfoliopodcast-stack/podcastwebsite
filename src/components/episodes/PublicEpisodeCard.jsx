@@ -22,10 +22,14 @@ export default function PublicEpisodeCard({ episode, imagePriority = false }) {
     (episode?.durationInSec
       ? Math.ceil(Number(episode.durationInSec) / 60)
       : 0);
-  const categories = String(episode?.topic || "Property insights")
-    .split(",")
+  const rawCategories = Array.isArray(episode?.categories) && episode.categories.length
+    ? episode.categories
+    : String(episode?.topic || "")
+      .split(",");
+  const categories = rawCategories
     .map((category) => category.trim())
-    .filter(Boolean);
+    .filter((category) => Boolean(category) && category.toLowerCase() !== "uncategorised")
+    .slice(0, 1);
 
   return (
     <Link
@@ -79,7 +83,7 @@ export default function PublicEpisodeCard({ episode, imagePriority = false }) {
         </div>
 
         <div className="episode-card-content flex flex-1 flex-col px-5 pb-6 pt-10">
-          <div className="mb-2 flex flex-wrap gap-1.5" aria-label="Episode categories">
+          <div className="mb-2 flex min-h-5 flex-wrap gap-1.5" aria-label="Episode category">
             {categories.map((category) => (
               <span key={category.toLowerCase()} className="episode-card-topic rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[.12em]">
                 {category}

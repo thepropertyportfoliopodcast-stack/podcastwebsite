@@ -74,7 +74,7 @@ export async function getServerSideProps({ params, res }) {
     if (!response.ok) throw new Error();
     const host = (await response.json())?.data;
     if (!host) return { notFound: true };
-    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+    res.setHeader("Cache-Control", "private, no-store, max-age=0");
     return { props: { host } };
   } catch {
     return fallback ? { props: { host: { ...fallback, episodes: [] } } } : { notFound: true };

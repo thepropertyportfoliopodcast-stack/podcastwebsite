@@ -7,7 +7,6 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { getEpisodes } from "@/services/publicApi";
 import PublicEpisodeCard from "@/components/episodes/PublicEpisodeCard";
 import PageLoader from "@/components/ui/PageLoader";
-import { getCachedValue } from "@/utils/serverCache";
 import { developmentEpisodeListing, isDevelopmentExampleMode } from "@/data/developmentContent";
 
 export default function Index({ initialEpisodes = [], initialTopics = [], initialPagination = {} }) {
@@ -255,16 +254,14 @@ export async function getServerSideProps({ res, query }) {
     return { props: { initialEpisodes: data.episodes, initialTopics: data.topics, initialPagination: data.pagination } };
   }
   try {
-    const payload = await getCachedValue(`episode-archive:${requestedPage}`, async () => {
-      const response = await fetch(`${apiUrl}/file/getAll?search=&topic=&page=${requestedPage}&limit=9`);
-      if (!response.ok) throw new Error(`Episode API returned ${response.status}`);
-      return response.json();
-    }, 300000);
+    const response = await fetch(`${apiUrl}/file/getAll?search=&topic=&page=${requestedPage}&limit=9`);
+    if (!response.ok) throw new Error(`Episode API returned ${response.status}`);
+    const payload = await response.json();
     const apiData = payload?.data || {};
     const data = isDevelopmentExampleMode && !(Array.isArray(apiData.episodes) && apiData.episodes.length)
       ? developmentEpisodeListing("", "", requestedPage, 9)
       : apiData;
-    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+    res.setHeader("Cache-Control", "private, no-store, max-age=0");
     return {
       props: {
         initialEpisodes: Array.isArray(data.episodes) ? data.episodes : [],

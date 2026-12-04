@@ -40,9 +40,9 @@ export default function ContactForm() {
       <h1>Your Next Property Question <em>Starts Here.</em></h1>
       <p>Suggest an episode, ask our hosts a question, propose a guest or tell us what you think. Every useful conversation begins with one clear idea.</p>
       <div className={"contact-quickGrid"}>
-        <a href="mailto:info@thepropertyportfolio.com.au"><FiMail/><span><small>Email us</small>info@thepropertyportfolio.com.au</span></a>
-        <a href="tel:+61497570833"><FiPhone/><span><small>Call us</small>0497 570 833</span></a>
-        <a href="https://maps.google.com/?q=215%2F33+Lexington+Dr+Bella+Vista+NSW+2153" target="_blank" rel="noopener noreferrer"><FiMapPin/><span><small>Visit us</small>Bella Vista, NSW</span></a>
+        <a href="mailto:info@thepropertyportfolio.com.au"><FiMail/><span><small>Email Us</small>info@thepropertyportfolio.com.au</span></a>
+        <a href="tel:+61497570833"><FiPhone/><span><small>Call Us</small>0497 570 833</span></a>
+        <a href="https://maps.google.com/?q=413%2F33+Lexington+Dr+Bella+Vista+NSW+2153" target="_blank" rel="noopener noreferrer"><FiMapPin/><span><small>Visit Us</small>Bella Vista, NSW 2153</span></a>
       </div>
       <div className={"contact-socials"}><span>Follow The Conversation</span>{[
         ["Facebook", "https://www.facebook.com/thepropertyportfoliopodcast", FaFacebookF], ["Instagram", "https://www.instagram.com/propertyportfoliopodcast/", FaInstagram],
