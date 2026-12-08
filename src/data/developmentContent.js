@@ -145,9 +145,19 @@ export function developmentEpisodeListing(search = "", topic = "", page = 1, lim
   const pageSize = Math.max(1, Number(limit) || 9);
   const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
   const currentPage = Math.min(Math.max(1, Number(page) || 1), totalPages);
+  const topics = new Set();
+  developmentEpisodes.forEach((episode) => {
+    const categories = Array.isArray(episode.categories) && episode.categories.length
+      ? episode.categories
+      : [episode.topic || ""];
+    categories.forEach((category) => {
+      const normalized = String(category).trim();
+      if (normalized) topics.add(normalized);
+    });
+  });
   return {
     episodes: matches.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    topics: [...new Set(developmentEpisodes.flatMap((episode) => Array.isArray(episode.categories) && episode.categories.length ? episode.categories : [episode.topic || ""]).map((value) => String(value).trim()).filter(Boolean)))].sort(),
+    topics: [...topics].sort(),
     pagination: { page: currentPage, limit: pageSize, total: matches.length, totalPages },
   };
 }
