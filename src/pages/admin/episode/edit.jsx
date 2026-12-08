@@ -468,7 +468,9 @@ export default function Edit() {
       setFormData({
       title: response?.data?.data?.title || "",
       slug: response?.data?.data?.slug || "",
-      topic: response?.data?.data?.topic || "",
+      topic: JSON.stringify(Array.isArray(response?.data?.data?.categories) && response.data.data.categories.length
+        ? response.data.data.categories
+        : (response?.data?.data?.topic ? [response.data.data.topic] : [])),
       description: (response?.data?.data?.description || "").slice(0, DESCRIPTION_LIMIT),
       thumbnail: response?.data?.data?.thumbnail || null,
       homepageThumbnail: response?.data?.data?.homepageThumbnail || null,

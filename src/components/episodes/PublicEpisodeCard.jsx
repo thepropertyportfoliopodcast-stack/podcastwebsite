@@ -24,8 +24,7 @@ export default function PublicEpisodeCard({ episode, imagePriority = false }) {
       : 0);
   const rawCategories = Array.isArray(episode?.categories) && episode.categories.length
     ? episode.categories
-    : String(episode?.topic || "")
-      .split(",");
+    : [String(episode?.topic || "")];
   const categories = rawCategories
     .map((category) => category.trim())
     .filter((category) => Boolean(category) && category.toLowerCase() !== "uncategorised")

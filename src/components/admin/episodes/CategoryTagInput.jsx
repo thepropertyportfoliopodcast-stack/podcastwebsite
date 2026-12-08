@@ -2,21 +2,33 @@ import React, { useMemo, useState } from "react";
 import { FaChevronDown } from "react-icons/fa";
 import { IoCloseSharp } from "react-icons/io5";
 
-const splitCategories = (value = "") => String(value)
-  .split(",")
-  .map((category) => category.trim())
-  .filter(Boolean);
+const parseCategories = (value = "") => {
+  if (Array.isArray(value)) return value.map((category) => String(category).trim()).filter(Boolean);
+  const rawValue = String(value ?? "").trim();
+  if (!rawValue) return [];
+  try {
+    const parsed = JSON.parse(rawValue);
+    if (Array.isArray(parsed)) return parsed.map((category) => String(category).trim()).filter(Boolean);
+  } catch {
+    // A plain string is one category, including any commas in its name.
+  }
+  return [rawValue];
+};
+
+const serializeCategories = (categories) => JSON.stringify(categories);
 
 export default function CategoryTagInput({ value = "", onChange, existingEpisodes = [], disabled = false }) {
   const [draft, setDraft] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-  const categories = splitCategories(value);
+  const categories = parseCategories(value);
   const suggestions = useMemo(() => {
     const unique = new Map();
     existingEpisodes.forEach((episode) => {
       const episodeCategories = [
         ...(Array.isArray(episode?.categories) ? episode.categories : []),
-        ...splitCategories(episode?.topic || ""),
+        ...(Array.isArray(episode?.categories) && episode.categories.length
+          ? []
+          : parseCategories(episode?.topic || "")),
       ];
       episodeCategories.forEach((category) => {
         const key = category.toLocaleLowerCase();
@@ -33,23 +45,23 @@ export default function CategoryTagInput({ value = "", onChange, existingEpisode
     const category = nextDraft.trim();
     if (!category) return;
     const exists = categories.some((item) => item.toLocaleLowerCase() === category.toLocaleLowerCase());
-    if (!exists) onChange([...categories, category].join(", "));
+    if (!exists) onChange(serializeCategories([...categories, category]));
     setDraft("");
     setIsOpen(false);
   };
 
   const removeCategory = (removed) => {
-    onChange(categories.filter((category) => category !== removed).join(", "));
+    onChange(serializeCategories(categories.filter((category) => category !== removed)));
   };
 
   const chooseSuggestion = (category) => {
-    onChange([...categories, category].join(", "));
+    onChange(serializeCategories([...categories, category]));
     setDraft("");
     setIsOpen(false);
   };
 
   const handleKeyDown = (event) => {
-    if (event.key === "Enter" || event.key === ",") {
+    if (event.key === "Enter") {
       event.preventDefault();
       commitCategory();
     } else if (event.key === "Escape") {
@@ -57,21 +69,6 @@ export default function CategoryTagInput({ value = "", onChange, existingEpisode
     } else if (event.key === "Backspace" && !draft && categories.length) {
       removeCategory(categories[categories.length - 1]);
     }
-  };
-
-  const handlePaste = (event) => {
-    const pasted = event.clipboardData.getData("text");
-    if (!pasted.includes(",")) return;
-    event.preventDefault();
-    const additions = splitCategories(`${draft},${pasted}`);
-    const unique = new Map(categories.map((category) => [category.toLocaleLowerCase(), category]));
-    additions.forEach((category) => {
-      const key = category.toLocaleLowerCase();
-      if (!unique.has(key)) unique.set(key, category);
-    });
-    onChange([...unique.values()].join(", "));
-    setDraft("");
-    setIsOpen(false);
   };
 
   return (
@@ -92,7 +89,6 @@ export default function CategoryTagInput({ value = "", onChange, existingEpisode
           onFocus={() => setIsOpen(true)}
           onChange={(event) => { setDraft(event.target.value); setIsOpen(true); }}
           onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
           onBlur={() => { if (draft.trim()) commitCategory(); else setTimeout(() => setIsOpen(false), 120); }}
           placeholder={categories.length ? "Add another category…" : "Type or choose a category"}
           aria-label="Add episode category"
